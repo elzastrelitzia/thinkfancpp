@@ -5,7 +5,7 @@ simple Qt6 ThinkPad fan controller.
 ### Requires
 
 - A **ThinkPad**
-- Any Linux distro
+- Linux
 
 ### How it works
 
@@ -34,7 +34,7 @@ printf 'options thinkpad_acpi fan_control=1\n' | sudo tee /etc/modprobe.d/thinkp
 Reload the module:
 
 ```bash
-sudo modprobe -r thinkpad_acpi && sudo modprobe thinkpad_acpi
+doas modprobe -r thinkpad_acpi && sudo modprobe thinkpad_acpi
 cat /sys/module/thinkpad_acpi/parameters/fan_control  # expect Y
 ```
 
