@@ -91,7 +91,11 @@ int main(int argc, char* argv[]) {
     };
     updateTrayIcon();
     QObject::connect(&backend, &thinkfan::FanBackend::darkModeChanged, &tray, updateTrayIcon);
-    tray.setToolTip(QStringLiteral("thinkfancpp"));
+    auto updateTrayToolTip = [&tray, &backend]() {
+        tray.setToolTip(QStringLiteral("thinkfancpp: %1").arg(backend.fanRpm()));
+    };
+    updateTrayToolTip();
+    QObject::connect(&backend, &thinkfan::FanBackend::fanRpmChanged, &tray, updateTrayToolTip);
     QMenu trayMenu;
     QAction* showAction = trayMenu.addAction(QStringLiteral("Show"));
     trayMenu.addSeparator();
