@@ -20,11 +20,18 @@ class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
     using QMainWindow::QMainWindow;
+    void setTrayAvailable(bool available) { m_hasTray = available; }
 protected:
     void closeEvent(QCloseEvent* event) override {
+        if (!m_hasTray) {
+            event->accept();
+            return;
+        }
         event->ignore();
         hide();
     }
+private:
+    bool m_hasTray = false;
 };
 
 int main(int argc, char* argv[]) {
@@ -203,6 +210,8 @@ int main(int argc, char* argv[]) {
 
     QSystemTrayIcon* tray = nullptr;
     if (QSystemTrayIcon::isSystemTrayAvailable()) {
+        window.setTrayAvailable(true);
+        app.setQuitOnLastWindowClosed(false);
         auto updateTrayIcon = [&tray, &backend]() {
             tray->setIcon(QIcon(backend.darkMode()
                 ? QStringLiteral(":/icons/logo-sizes/logoDark_1280x1280.png")
