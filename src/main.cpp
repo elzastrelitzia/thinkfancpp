@@ -130,7 +130,6 @@ int main(int argc, char* argv[]) {
 
     QPushButton* fullSpeedBtn = new QPushButton(QStringLiteral("Full-speed"));
     QPushButton* disengageBtn = new QPushButton(QStringLiteral("Disengaged"));
-    QPushButton* quitBtn = new QPushButton(QStringLiteral("Quit"));
 
     QObject::connect(fullSpeedBtn, &QPushButton::clicked, [&]() {
         autoRadio->setChecked(false);
@@ -142,7 +141,6 @@ int main(int argc, char* argv[]) {
         manualRadio->setChecked(false);
         backend.setDisengaged();
     });
-    QObject::connect(quitBtn, &QPushButton::clicked, &app, &QApplication::quit);
 
     QObject::connect(&backend, &thinkfan::FanBackend::fanModeChanged, [&]() {
         const QString mode = backend.fanMode();
@@ -161,7 +159,6 @@ int main(int argc, char* argv[]) {
     buttonLayout->addWidget(fullSpeedBtn);
     buttonLayout->addWidget(disengageBtn);
     buttonLayout->addStretch();
-    buttonLayout->addWidget(quitBtn);
 
     layout->addWidget(modeLabel, 5, 0, 1, 2);
     layout->addWidget(modeWidget, 6, 0, 1, 2);
