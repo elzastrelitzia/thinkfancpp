@@ -11,7 +11,7 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
 # Qt6
-find_package(Qt6 REQUIRED COMPONENTS Widgets Core Concurrent Svg DBus Quick Qml QuickControls2)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Core Gui DBus)
 
 # GNU standard install directories
 include(GNUInstallDirs)
@@ -54,14 +54,14 @@ target_compile_definitions(thinkfancpp_core PRIVATE
     HELPER_INSTALL_PATH="${HELPER_INSTALL_FULL_BINDIR}"
 )
 
-target_link_libraries(thinkfancpp_core PUBLIC Qt6::Core Qt6::Widgets Qt6::Concurrent Qt6::DBus Qt6::Svg Qt6::Quick Qt6::Qml Qt6::QuickControls2)
+target_link_libraries(thinkfancpp_core PUBLIC Qt6::Core Qt6::Widgets Qt6::DBus Qt6::Gui)
 
 # GUI executable
 add_executable(thinkfancpp
     src/main.cpp
 )
 
-target_link_libraries(thinkfancpp PRIVATE thinkfancpp_core Qt6::Widgets Qt6::Core Qt6::Quick Qt6::Qml Qt6::QuickControls2)
+target_link_libraries(thinkfancpp PRIVATE thinkfancpp_core Qt6::Widgets Qt6::Core Qt6::Gui Qt6::DBus)
 
 # Helper executable (privileged writer)
 add_executable(thinkfancpp-helper
