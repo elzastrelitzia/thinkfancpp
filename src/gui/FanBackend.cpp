@@ -118,15 +118,8 @@ bool FanBackend::readable() const { return m_readable; }
 QString FanBackend::statusText() const { return m_statusText; }
 QString FanBackend::thinkfanWarning() const { return m_thinkfanWarning; }
 bool FanBackend::darkMode() const { return m_darkMode; }
-QColor FanBackend::themeWindowColor() const { return qmlTokensFor(m_themeMode).window; }
-QColor FanBackend::themeTextColor() const { return qmlTokensFor(m_themeMode).text; }
-QColor FanBackend::themeMutedColor() const { return qmlTokensFor(m_themeMode).muted; }
-QColor FanBackend::themeWarningBackground() const { return qmlTokensFor(m_themeMode).warningBackground; }
-QColor FanBackend::themeWarningBorder() const { return qmlTokensFor(m_themeMode).warningBorder; }
-QColor FanBackend::themeWarningText() const { return qmlTokensFor(m_themeMode).warningText; }
-QColor FanBackend::themeSuccessColor() const { return qmlTokensFor(m_themeMode).success; }
-QColor FanBackend::themeErrorColor() const { return qmlTokensFor(m_themeMode).error; }
-QColor FanBackend::themeDangerButtonText() const { return qmlTokensFor(m_themeMode).dangerButtonText; }
+QColor FanBackend::themeWindowColor() const { return tokensFor(m_themeMode).windowColor; }
+QColor FanBackend::themeTextColor() const { return tokensFor(m_themeMode).textColor; }
 int FanBackend::manualValue() const { return m_manualValue; }
 
 void FanBackend::setManualValue(int value) {

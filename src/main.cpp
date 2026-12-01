@@ -150,6 +150,44 @@ int main(int argc, char* argv[]) {
 
     window.setCentralWidget(central);
 
+    auto applyTheme = [&](bool dark) {
+        QPalette pal = app.palette();
+        if (dark) {
+            pal.setColor(QPalette::Window, QColor("#1e1f22"));
+            pal.setColor(QPalette::WindowText, QColor("#e6e6e6"));
+            pal.setColor(QPalette::Base, QColor("#2b2d31"));
+            pal.setColor(QPalette::Text, QColor("#e6e6e6"));
+            pal.setColor(QPalette::Button, QColor("#2b2d31"));
+            pal.setColor(QPalette::ButtonText, QColor("#e6e6e6"));
+            app.setPalette(pal);
+            window.setPalette(pal);
+            central->setPalette(pal);
+        } else {
+            pal.setColor(QPalette::Window, QColor("#f5f5f5"));
+            pal.setColor(QPalette::WindowText, QColor("#1f1f1f"));
+            pal.setColor(QPalette::Base, QColor("#ffffff"));
+            pal.setColor(QPalette::Text, QColor("#1f1f1f"));
+            pal.setColor(QPalette::Button, QColor("#f0f0f0"));
+            pal.setColor(QPalette::ButtonText, QColor("#1f1f1f"));
+            app.setPalette(pal);
+            window.setPalette(pal);
+            central->setPalette(pal);
+        }
+        const QString txt = dark ? QStringLiteral("#e6e6e6") : QStringLiteral("#1f1f1f");
+        cpuTempLabel->setStyleSheet(QString("QLabel { color: %1; }").arg(txt));
+        fanRpmLabel->setStyleSheet(QString("QLabel { color: %1; }").arg(txt));
+        fanLevelLabel->setStyleSheet(QString("QLabel { color: %1; }").arg(txt));
+        fanEnabledLabel->setStyleSheet(QString("QLabel { color: %1; }").arg(txt));
+        statusLabel->setStyleSheet(QString("QLabel { color: %1; }").arg(txt));
+        modeLabel->setStyleSheet(QString("QLabel { color: %1; font-weight: bold; }").arg(txt));
+        autoRadio->setStyleSheet(QString("QRadioButton { color: %1; }").arg(txt));
+        manualRadio->setStyleSheet(QString("QRadioButton { color: %1; }").arg(txt));
+    };
+
+    QObject::connect(&backend, &thinkfan::FanBackend::darkModeChanged,
+                     [&]() { applyTheme(backend.darkMode()); });
+    applyTheme(backend.darkMode());
+
     QSystemTrayIcon* tray = nullptr;
     if (QSystemTrayIcon::isSystemTrayAvailable()) {
         tray = new QSystemTrayIcon(QIcon(QStringLiteral(":/icons/logo-sizes/logoLight_1280x1280.png")),

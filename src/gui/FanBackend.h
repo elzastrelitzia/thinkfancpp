@@ -34,13 +34,6 @@ class FanBackend : public QObject {
     Q_PROPERTY(bool darkMode READ darkMode NOTIFY darkModeChanged)
     Q_PROPERTY(QColor themeWindowColor READ themeWindowColor NOTIFY themeChanged)
     Q_PROPERTY(QColor themeTextColor READ themeTextColor NOTIFY themeChanged)
-    Q_PROPERTY(QColor themeMutedColor READ themeMutedColor NOTIFY themeChanged)
-    Q_PROPERTY(QColor themeWarningBackground READ themeWarningBackground NOTIFY themeChanged)
-    Q_PROPERTY(QColor themeWarningBorder READ themeWarningBorder NOTIFY themeChanged)
-    Q_PROPERTY(QColor themeWarningText READ themeWarningText NOTIFY themeChanged)
-    Q_PROPERTY(QColor themeSuccessColor READ themeSuccessColor NOTIFY themeChanged)
-    Q_PROPERTY(QColor themeErrorColor READ themeErrorColor NOTIFY themeChanged)
-    Q_PROPERTY(QColor themeDangerButtonText READ themeDangerButtonText NOTIFY themeChanged)
     Q_PROPERTY(int manualValue READ manualValue WRITE setManualValue NOTIFY manualValueChanged)
 
 public:
@@ -58,13 +51,6 @@ public:
     bool darkMode() const;
     QColor themeWindowColor() const;
     QColor themeTextColor() const;
-    QColor themeMutedColor() const;
-    QColor themeWarningBackground() const;
-    QColor themeWarningBorder() const;
-    QColor themeWarningText() const;
-    QColor themeSuccessColor() const;
-    QColor themeErrorColor() const;
-    QColor themeDangerButtonText() const;
     int manualValue() const;
 
     void setManualValue(int value);
