@@ -221,7 +221,7 @@ void FanBackend::updateUiFromState(const ProcFanState& fanState, const SensorSna
     if (readable) {
         bool ok = false;
         const int level = QString::fromStdString(fanState.level).toInt(&ok);
-        if (ok) {
+        if (ok && fanMode == QStringLiteral("manual")) {
             setManualValue(level);
         }
     }
