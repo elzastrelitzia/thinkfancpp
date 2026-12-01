@@ -12,17 +12,37 @@
 #include <QMenu>
 #include <QAction>
 #include <QButtonGroup>
+#include <QCloseEvent>
 
 #include "gui/FanBackend.h"
 
+class MainWindow : public QMainWindow {
+    Q_OBJECT
+public:
+    using QMainWindow::QMainWindow;
+    void setTrayAvailable(bool available) { m_hasTray = available; }
+protected:
+    void closeEvent(QCloseEvent* event) override {
+        if (!m_hasTray) {
+            event->accept();
+            return;
+        }
+        event->ignore();
+        hide();
+    }
+private:
+    bool m_hasTray = false;
+};
+
 int main(int argc, char* argv[]) {
+    Q_INIT_RESOURCE(thinkfancpp);
     QApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("thinkfancpp"));
     app.setApplicationVersion(QStringLiteral("0.1.0"));
 
     thinkfan::FanBackend backend;
 
-    QMainWindow window;
+    MainWindow window;
     window.setWindowTitle(QStringLiteral("thinkfancpp"));
     window.setWindowIcon(QIcon(QStringLiteral(":/icons/logo-sizes/logoLight_1280x1280.png")));
 
@@ -190,7 +210,16 @@ int main(int argc, char* argv[]) {
 
     QSystemTrayIcon* tray = nullptr;
     if (QSystemTrayIcon::isSystemTrayAvailable()) {
-        tray = new QSystemTrayIcon(QIcon(QStringLiteral(":/icons/logo-sizes/logoLight_1280x1280.png")),
+        window.setTrayAvailable(true);
+        app.setQuitOnLastWindowClosed(false);
+        auto updateTrayIcon = [&tray, &backend]() {
+            tray->setIcon(QIcon(backend.darkMode()
+                ? QStringLiteral(":/icons/logo-sizes/logoDark_1280x1280.png")
+                : QStringLiteral(":/icons/logo-sizes/logoLight_1280x1280.png")));
+        };
+        tray = new QSystemTrayIcon(QIcon(backend.darkMode()
+            ? QStringLiteral(":/icons/logo-sizes/logoDark_1280x1280.png")
+            : QStringLiteral(":/icons/logo-sizes/logoLight_1280x1280.png")),
                                    &window);
         QMenu* trayMenu = new QMenu();
         QAction* showAction = trayMenu->addAction(QStringLiteral("Show"));
@@ -216,6 +245,7 @@ int main(int argc, char* argv[]) {
                              tray->setToolTip(
                                  QStringLiteral("thinkfancpp: %1").arg(backend.fanRpm()));
                          });
+        QObject::connect(&backend, &thinkfan::FanBackend::darkModeChanged, updateTrayIcon);
     }
 
     window.show();
