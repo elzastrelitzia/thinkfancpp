@@ -51,7 +51,9 @@ int main(int argc, char* argv[]) {
 
     MainWindow window;
     window.setWindowTitle(QStringLiteral("thinkfancpp"));
-    window.setWindowIcon(scaledIcon(QStringLiteral(":/icons/logo-sizes/logoLight_1280x1280.png")));
+    window.setWindowIcon(scaledIcon(backend.darkMode()
+        ? QStringLiteral(":/icons/logo-sizes/logoDark_1280x1280.png")
+        : QStringLiteral(":/icons/logo-sizes/logoLight_1280x1280.png")));
 
     QWidget* central = new QWidget();
     QGridLayout* layout = new QGridLayout(central);
