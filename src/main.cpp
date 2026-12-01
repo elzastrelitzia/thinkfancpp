@@ -206,6 +206,16 @@ int main(int argc, char* argv[]) {
         QObject::connect(quitTrayAction, &QAction::triggered, &app, &QApplication::quit);
         tray->setContextMenu(trayMenu);
         tray->show();
+
+        auto updateTrayToolTip = [&tray, &backend]() {
+            tray->setToolTip(QStringLiteral("thinkfancpp: %1").arg(backend.fanRpm()));
+        };
+        updateTrayToolTip();
+        QObject::connect(&backend, &thinkfan::FanBackend::fanRpmChanged,
+                         [&tray, &backend]() {
+                             tray->setToolTip(
+                                 QStringLiteral("thinkfancpp: %1").arg(backend.fanRpm()));
+                         });
     }
 
     window.show();
