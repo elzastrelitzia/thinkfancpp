@@ -8,6 +8,7 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QIcon>
+#include <QPixmap>
 #include <QSystemTrayIcon>
 #include <QMenu>
 #include <QAction>
@@ -34,6 +35,12 @@ private:
     bool m_hasTray = false;
 };
 
+static QIcon scaledIcon(const QString& path) {
+    QPixmap pixmap(path);
+    QPixmap scaled = pixmap.scaled(256, 256, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    return QIcon(scaled);
+}
+
 int main(int argc, char* argv[]) {
     Q_INIT_RESOURCE(thinkfancpp);
     QApplication app(argc, argv);
@@ -44,7 +51,7 @@ int main(int argc, char* argv[]) {
 
     MainWindow window;
     window.setWindowTitle(QStringLiteral("thinkfancpp"));
-    window.setWindowIcon(QIcon(QStringLiteral(":/icons/logo-sizes/logoLight_1280x1280.png")));
+    window.setWindowIcon(scaledIcon(QStringLiteral(":/icons/logo-sizes/logoLight_1280x1280.png")));
 
     QWidget* central = new QWidget();
     QGridLayout* layout = new QGridLayout(central);
@@ -214,7 +221,7 @@ int main(int argc, char* argv[]) {
                 ? QStringLiteral(":/icons/logo-sizes/logoDark_1280x1280.png")
                 : QStringLiteral(":/icons/logo-sizes/logoLight_1280x1280.png")));
         };
-        tray = new QSystemTrayIcon(QIcon(backend.darkMode()
+        tray = new QSystemTrayIcon(scaledIcon(backend.darkMode()
             ? QStringLiteral(":/icons/logo-sizes/logoDark_1280x1280.png")
             : QStringLiteral(":/icons/logo-sizes/logoLight_1280x1280.png")),
                                    &window);
