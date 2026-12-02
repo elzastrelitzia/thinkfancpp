@@ -8,6 +8,8 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QIcon>
+#include <QImageReader>
+#include <QPixmap>
 #include <QSystemTrayIcon>
 #include <QMenu>
 #include <QAction>
@@ -20,19 +22,26 @@ class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
     using QMainWindow::QMainWindow;
-    void setTrayAvailable(bool available) { m_hasTray = available; }
 protected:
     void closeEvent(QCloseEvent* event) override {
-        if (!m_hasTray) {
+        if (!QSystemTrayIcon::isSystemTrayAvailable()) {
             event->accept();
+            QApplication::quit();
             return;
         }
         event->ignore();
         hide();
     }
-private:
-    bool m_hasTray = false;
 };
+
+// Decode the PNG directly at 256x256 (~262 KB) instead of loading the full
+// 1280x1280 image (~6.5 MB) and scaling down afterwards. Cuts the icon
+// startup peak from ~13 MB (two icons) to ~0.5 MB.
+static QIcon scaledIcon(const QString& path) {
+    QImageReader reader(path);
+    reader.setScaledSize(QSize(256, 256));
+    return QIcon(QPixmap::fromImage(reader.read()));
+}
 
 int main(int argc, char* argv[]) {
     Q_INIT_RESOURCE(thinkfancpp);
@@ -44,7 +53,9 @@ int main(int argc, char* argv[]) {
 
     MainWindow window;
     window.setWindowTitle(QStringLiteral("thinkfancpp"));
-    window.setWindowIcon(QIcon(QStringLiteral(":/icons/logo-sizes/logoLight_1280x1280.png")));
+    window.setWindowIcon(scaledIcon(backend.darkMode()
+        ? QStringLiteral(":/icons/logo-sizes/logoDark_1280x1280.png")
+        : QStringLiteral(":/icons/logo-sizes/logoLight_1280x1280.png")));
 
     QWidget* central = new QWidget();
     QGridLayout* layout = new QGridLayout(central);
@@ -202,19 +213,23 @@ int main(int argc, char* argv[]) {
     };
 
     QObject::connect(&backend, &thinkfan::FanBackend::darkModeChanged,
-                     [&]() { applyTheme(backend.darkMode()); });
+                     [&]() {
+                         applyTheme(backend.darkMode());
+                         window.setWindowIcon(scaledIcon(backend.darkMode()
+                             ? QStringLiteral(":/icons/logo-sizes/logoDark_1280x1280.png")
+                             : QStringLiteral(":/icons/logo-sizes/logoLight_1280x1280.png")));
+                     });
     applyTheme(backend.darkMode());
 
     QSystemTrayIcon* tray = nullptr;
     if (QSystemTrayIcon::isSystemTrayAvailable()) {
-        window.setTrayAvailable(true);
         app.setQuitOnLastWindowClosed(false);
         auto updateTrayIcon = [&tray, &backend]() {
-            tray->setIcon(QIcon(backend.darkMode()
+            tray->setIcon(scaledIcon(backend.darkMode()
                 ? QStringLiteral(":/icons/logo-sizes/logoDark_1280x1280.png")
                 : QStringLiteral(":/icons/logo-sizes/logoLight_1280x1280.png")));
         };
-        tray = new QSystemTrayIcon(QIcon(backend.darkMode()
+        tray = new QSystemTrayIcon(scaledIcon(backend.darkMode()
             ? QStringLiteral(":/icons/logo-sizes/logoDark_1280x1280.png")
             : QStringLiteral(":/icons/logo-sizes/logoLight_1280x1280.png")),
                                    &window);
