@@ -56,6 +56,19 @@ target_compile_definitions(thinkfancpp_core PRIVATE
 
 target_link_libraries(thinkfancpp_core PUBLIC Qt6::Core Qt6::Widgets Qt6::DBus Qt6::Gui)
 
+add_library(thinkfancpp_helper_core STATIC
+    src/core/FanTypes.cpp
+    src/core/FanTypes.h
+    src/core/ProcFanParser.cpp
+    src/core/ProcFanParser.h
+    src/core/HelperArgs.cpp
+    src/core/HelperArgs.h
+)
+
+target_include_directories(thinkfancpp_helper_core PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
+)
+
 # GUI executable
 add_executable(thinkfancpp
     src/main.cpp
@@ -68,7 +81,7 @@ add_executable(thinkfancpp-helper
     helper/main.cpp
 )
 
-target_link_libraries(thinkfancpp-helper PRIVATE thinkfancpp_core)
+target_link_libraries(thinkfancpp-helper PRIVATE thinkfancpp_helper_core)
 
 # Smoke test
 if(BUILD_TESTING)
