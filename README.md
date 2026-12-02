@@ -51,7 +51,7 @@ bash build.sh --install
 ### Uninstall
 ```bash
 bash build.sh --uninstall
-`
+```
 
 ### Note
 
