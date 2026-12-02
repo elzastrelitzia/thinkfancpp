@@ -68,6 +68,8 @@ add_library(thinkfancpp_helper_core STATIC
 target_include_directories(thinkfancpp_helper_core PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
 )
+# disable AUTOMOC so CMake does not probe Qt for this target
+set_target_properties(thinkfancpp_helper_core PROPERTIES AUTOMOC OFF)
 
 # GUI executable
 add_executable(thinkfancpp
@@ -82,6 +84,8 @@ add_executable(thinkfancpp-helper
 )
 
 target_link_libraries(thinkfancpp-helper PRIVATE thinkfancpp_helper_core)
+# disable AUTOMOC so CMake does not probe Qt for this target
+set_target_properties(thinkfancpp-helper PROPERTIES AUTOMOC OFF)
 
 # Smoke test
 if(BUILD_TESTING)
