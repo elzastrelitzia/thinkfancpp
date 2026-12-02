@@ -8,6 +8,7 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QIcon>
+#include <QImageReader>
 #include <QPixmap>
 #include <QSystemTrayIcon>
 #include <QMenu>
@@ -35,10 +36,13 @@ private:
     bool m_hasTray = false;
 };
 
+// Decode the PNG directly at 256x256 (~262 KB) instead of loading the full
+// 1280x1280 image (~6.5 MB) and scaling down afterwards. Cuts the icon
+// startup peak from ~13 MB (two icons) to ~0.5 MB.
 static QIcon scaledIcon(const QString& path) {
-    QPixmap pixmap(path);
-    QPixmap scaled = pixmap.scaled(256, 256, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-    return QIcon(scaled);
+    QImageReader reader(path);
+    reader.setScaledSize(QSize(256, 256));
+    return QIcon(QPixmap::fromImage(reader.read()));
 }
 
 int main(int argc, char* argv[]) {
