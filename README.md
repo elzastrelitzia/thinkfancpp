@@ -37,8 +37,17 @@ Reload the module:
 doas modprobe -r thinkpad_acpi && sudo modprobe thinkpad_acpi
 cat /sys/module/thinkpad_acpi/parameters/fan_control  # expect Y
 ```
+### Dependencies
+```
+cmake
+C++17 compiler (gcc or clang)
+make/ninja
+pkgconf/pkg-config
+qt6-base
+```
 
 ### Build / test / run
+
 ```bash
 bash build.sh 
 ```
