@@ -22,18 +22,16 @@ class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
     using QMainWindow::QMainWindow;
-    void setTrayAvailable(bool available) { m_hasTray = available; }
 protected:
     void closeEvent(QCloseEvent* event) override {
-        if (!m_hasTray) {
+        if (!QSystemTrayIcon::isSystemTrayAvailable()) {
             event->accept();
+            QApplication::quit();
             return;
         }
         event->ignore();
         hide();
     }
-private:
-    bool m_hasTray = false;
 };
 
 // Decode the PNG directly at 256x256 (~262 KB) instead of loading the full
@@ -220,7 +218,6 @@ int main(int argc, char* argv[]) {
 
     QSystemTrayIcon* tray = nullptr;
     if (QSystemTrayIcon::isSystemTrayAvailable()) {
-        window.setTrayAvailable(true);
         app.setQuitOnLastWindowClosed(false);
         auto updateTrayIcon = [&tray, &backend]() {
             tray->setIcon(QIcon(backend.darkMode()
