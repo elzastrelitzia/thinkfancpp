@@ -220,7 +220,7 @@ int main(int argc, char* argv[]) {
     if (QSystemTrayIcon::isSystemTrayAvailable()) {
         app.setQuitOnLastWindowClosed(false);
         auto updateTrayIcon = [&tray, &backend]() {
-            tray->setIcon(QIcon(backend.darkMode()
+            tray->setIcon(scaledIcon(backend.darkMode()
                 ? QStringLiteral(":/icons/logo-sizes/logoDark_1280x1280.png")
                 : QStringLiteral(":/icons/logo-sizes/logoLight_1280x1280.png")));
         };
