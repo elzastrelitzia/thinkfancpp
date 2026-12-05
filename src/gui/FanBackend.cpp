@@ -191,6 +191,13 @@ void FanBackend::updateUiFromState(const ProcFanState& fanState, const SensorSna
         if (procfs == QStringLiteral("auto")) return QStringLiteral("auto");
         if (procfs == QStringLiteral("disengaged")) return QStringLiteral("disengaged");
         if (procfs == QStringLiteral("full-speed")) return QStringLiteral("full-speed");
+        bool ok = false;
+        const int val = procfs.toInt(&ok);
+        if (ok) {
+            if (val == 7 && m_requestedMode == QStringLiteral("full-speed"))
+                return QStringLiteral("full-speed");
+            return QStringLiteral("manual");
+        }
         return m_requestedMode;
     }();
     const bool fanEnabled = fanState.enabled;
