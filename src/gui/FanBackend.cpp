@@ -177,7 +177,15 @@ void FanBackend::updateUiFromState(const ProcFanState& fanState, const SensorSna
                                    const ThinkfanStatus& thinkfanStatus) {
     const QString cpuTemp = formatTemperature(sensors.cpu_temp_c);
     const QString fanRpm = formatRpm(sensors.fan_rpm);
-    const QString fanLevel = formatFanLevel(fanState.level);
+    const QString fanLevel = [&]() {
+        const QString procfs = QString::fromStdString(fanState.level);
+        if (procfs == QStringLiteral("auto")) return QStringLiteral("auto");
+        if (procfs == QStringLiteral("disengaged")) return QStringLiteral("disengaged");
+        if (procfs == QStringLiteral("full-speed")) return QStringLiteral("full-speed");
+        if (procfs == QStringLiteral("7") && m_requestedMode == QStringLiteral("full-speed"))
+            return QStringLiteral("full-speed");
+        return formatFanLevel(fanState.level);
+    }();
     const QString fanMode = [&]() {
         const QString procfs = QString::fromStdString(fanState.level);
         if (procfs == QStringLiteral("auto")) return QStringLiteral("auto");
