@@ -91,6 +91,7 @@ private:
     void applyPortalThemeValue(const QVariant& value);
     void applySystemThemeFallback();
     QString formatFanLevel(const std::string& level) const;
+    QString formatFanMode(const std::string& level) const;
     QString formatTemperature(std::optional<double> temp_c) const;
     QString formatRpm(std::optional<int> rpm) const;
     void setStatusText(const QString& text);
@@ -105,7 +106,6 @@ private:
     QString m_thinkfanWarning;
     bool m_darkMode = false;
     int m_manualValue = 4;
-    QString m_requestedMode = QStringLiteral("auto");
 
     QTimer m_pollTimer;
     QTimer m_thinkfanCheckTimer;
