@@ -115,7 +115,13 @@ int main(int argc, char* argv[]) {
     modeGroup->setExclusive(false);
 
     QObject::connect(autoRadio, &QRadioButton::toggled, [&](bool checked) {
-        if (checked) backend.setAuto();
+        if (checked) {
+            backend.setAuto();
+        } else if (backend.fanMode() == QStringLiteral("auto")) {
+            autoRadio->blockSignals(true);
+            autoRadio->setChecked(true);
+            autoRadio->blockSignals(false);
+        }
     });
     QObject::connect(manualRadio, &QRadioButton::toggled, [&](bool checked) {
         if (checked) backend.setManual(backend.manualValue());
