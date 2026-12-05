@@ -42,7 +42,6 @@ cat /sys/module/thinkpad_acpi/parameters/fan_control  # expect Y
 cmake
 C++17 compiler (gcc or clang)
 make/ninja
-pkgconf/pkg-config
 qt6-base
 ```
 
