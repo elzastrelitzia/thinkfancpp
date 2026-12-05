@@ -255,13 +255,20 @@ int main(int argc, char* argv[]) {
                          });
 
         auto updateTrayToolTip = [&tray, &backend]() {
-            tray->setToolTip(QStringLiteral("thinkfancpp: %1").arg(backend.fanRpm()));
+            tray->setToolTip(QStringLiteral("thinkfancpp: %1 • %2").arg(backend.cpuTemp(), backend.fanRpm()));
         };
         updateTrayToolTip();
+        QObject::connect(&backend, &thinkfan::FanBackend::cpuTempChanged,
+                         [&tray, &backend]() {
+                             tray->setToolTip(
+                                 QStringLiteral("thinkfancpp: %1 • %2")
+                                     .arg(backend.cpuTemp(), backend.fanRpm()));
+                         });
         QObject::connect(&backend, &thinkfan::FanBackend::fanRpmChanged,
                          [&tray, &backend]() {
                              tray->setToolTip(
-                                 QStringLiteral("thinkfancpp: %1").arg(backend.fanRpm()));
+                                 QStringLiteral("%1 • %2")
+                                     .arg(backend.cpuTemp(), backend.fanRpm()));
                          });
         QObject::connect(&backend, &thinkfan::FanBackend::darkModeChanged, updateTrayIcon);
     }
