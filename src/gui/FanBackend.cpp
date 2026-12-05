@@ -131,15 +131,16 @@ void FanBackend::setManualValue(int value) {
     emit manualValueChanged();
 }
 
-void FanBackend::setAuto() { m_controller->setLevel(QStringLiteral("auto")); }
+void FanBackend::setAuto() { m_requestedMode = QStringLiteral("auto"); m_controller->setLevel(QStringLiteral("auto")); }
 
 void FanBackend::setManual(int value) {
+    m_requestedMode = QStringLiteral("manual");
     setManualValue(value);
     m_controller->setLevel(QString::number(m_manualValue));
 }
 
-void FanBackend::setFullSpeed() { m_controller->setLevel(QStringLiteral("7")); }
-void FanBackend::setDisengaged() { m_controller->setLevel(QStringLiteral("disengaged")); }
+void FanBackend::setFullSpeed() { m_requestedMode = QStringLiteral("full-speed"); m_controller->setLevel(QStringLiteral("7")); }
+void FanBackend::setDisengaged() { m_requestedMode = QStringLiteral("disengaged"); m_controller->setLevel(QStringLiteral("disengaged")); }
 void FanBackend::refresh() { onPollTimer(); }
 void FanBackend::showStatus(const QString& text) { setStatusText(text); }
 
@@ -177,7 +178,13 @@ void FanBackend::updateUiFromState(const ProcFanState& fanState, const SensorSna
     const QString cpuTemp = formatTemperature(sensors.cpu_temp_c);
     const QString fanRpm = formatRpm(sensors.fan_rpm);
     const QString fanLevel = formatFanLevel(fanState.level);
-    const QString fanMode = formatFanMode(fanState.level);
+    const QString fanMode = [&]() {
+        const QString procfs = QString::fromStdString(fanState.level);
+        if (procfs == QStringLiteral("auto")) return QStringLiteral("auto");
+        if (procfs == QStringLiteral("disengaged")) return QStringLiteral("disengaged");
+        if (procfs == QStringLiteral("full-speed")) return QStringLiteral("full-speed");
+        return m_requestedMode;
+    }();
     const bool fanEnabled = fanState.enabled;
     const bool readable = fanState.readable;
 
@@ -312,24 +319,6 @@ QString FanBackend::formatFanLevel(const std::string& level) const {
         return QStringLiteral("—");
     }
     return QString::fromStdString(level);
-}
-
-QString FanBackend::formatFanMode(const std::string& level) const {
-    if (level == "auto") {
-        return QStringLiteral("auto");
-    }
-    if (level == "disengaged") {
-        return QStringLiteral("disengaged");
-    }
-    if (level == "full-speed") {
-        return QStringLiteral("full-speed");
-    }
-    bool ok = false;
-    QString::fromStdString(level).toInt(&ok);
-    if (ok) {
-        return QStringLiteral("manual");
-    }
-    return QStringLiteral("auto");
 }
 
 QString FanBackend::formatTemperature(std::optional<double> temp_c) const {
