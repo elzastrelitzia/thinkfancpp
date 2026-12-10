@@ -18,6 +18,8 @@ case "${1:-}" in
     sudo rm -f /etc/polkit-1/rules.d/com.thinkfancpp.helper.rules
     sudo gpasswd -d "$USER" thinkfancpp 2>/dev/null || true
     sudo groupdel thinkfancpp 2>/dev/null || true
+    sudo pkill -x thinkfancpp 2>/dev/null || true
+    sudo pkill -x thinkfancpp-helper 2>/dev/null || true
     sudo systemctl restart polkit
     exit 0
     ;;
